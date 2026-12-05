@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARCADE X | MECH ASSAULT</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loading">ARCADE X<br><span>INITIALIZING MECH SYSTEM...</span></div>
+
+  <div id="game">
+    <div class="topbar">
+      <div class="logo">ARCADE <span>X</span></div>
+      <div class="level">LEVEL <span id="level">001</span></div>
+    </div>
+
+    <div class="crosshair">+</div>
+
+    <div class="hud">
+      <div class="stat">
+        <label>MECH INTEGRITY</label>
+        <div class="bar"><div id="health"></div></div>
+        <strong id="healthText">100%</strong>
+      </div>
+      <div class="stat ammo">
+        <label>ENERGY AMMO</label>
+        <strong id="ammo">30 / 30</strong>
+      </div>
+    </div>
+
+    <div class="controls">
+      WASD MOVE · SPACE JUMP · SHIFT SPRINT · MOUSE AIM · CLICK SHOOT · R RELOAD
+    </div>
+
+    <div id="message">CLICK TO ENTER BATTLE</div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
