@@ -2,14 +2,13 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
 /* =========================================
-   ARCADE X — ROBOT COMBAT
-   Phase 2
+   ARCADE X — ROBOT COMBAT 2.1
+   Visible weapon + laser projectiles
 ========================================= */
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-// ---------- GAME SETTINGS ----------
-
+// SETTINGS
 const SETTINGS = {
     playerSpeed: 12,
     sprintSpeed: 21,
@@ -17,14 +16,14 @@ const SETTINGS = {
     playerMaxHealth: 100,
     robotHealth: 3,
     robotCount: 6,
-    shootCooldown: 250
+    shootCooldown: 300,
+    projectileSpeed: 65
 };
 
-// ---------- SCENE ----------
-
+// SCENE
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080d20);
-scene.fog = new THREE.Fog(0x080d20, 35, 100);
+scene.fog = new THREE.Fog(0x080d20, 35, 110);
 
 const camera = new THREE.PerspectiveCamera(
     70,
@@ -32,8 +31,6 @@ const camera = new THREE.PerspectiveCamera(
     0.1,
     200
 );
-
-camera.position.set(0, 7, 12);
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -49,16 +46,14 @@ renderer.domElement.style.pointerEvents = "none";
 
 document.body.appendChild(renderer.domElement);
 
-// ---------- LIGHTING ----------
-
+// LIGHTS
 scene.add(new THREE.HemisphereLight(0x8ebaff, 0x17172e, 2));
 
 const mainLight = new THREE.DirectionalLight(0xffffff, 2);
 mainLight.position.set(10, 20, 10);
 scene.add(mainLight);
 
-// ---------- ARENA ----------
-
+// ARENA
 const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(100, 100),
     new THREE.MeshStandardMaterial({
@@ -68,14 +63,11 @@ const floor = new THREE.Mesh(
 );
 
 floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.1;
 scene.add(floor);
 
 const grid = new THREE.GridHelper(100, 50, 0x168aff, 0x24365c);
-grid.position.y = 0;
 scene.add(grid);
 
-// Arena walls
 const wallMaterial = new THREE.MeshStandardMaterial({
     color: 0x17294c,
     metalness: 0.6,
@@ -97,11 +89,7 @@ createWall(0, 50, 100, 2);
 createWall(-50, 0, 2, 100);
 createWall(50, 0, 2, 100);
 
-// ---------- PLAYER MECH ----------
-
-const player = new THREE.Group();
-scene.add(player);
-
+// MATERIALS
 const mechMaterial = new THREE.MeshStandardMaterial({
     color: 0x168cff,
     metalness: 0.8,
@@ -120,12 +108,29 @@ const glowMaterial = new THREE.MeshStandardMaterial({
     emissiveIntensity: 2
 });
 
+const robotMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd63854,
+    metalness: 0.7,
+    roughness: 0.35
+});
+
+const robotGlow = new THREE.MeshStandardMaterial({
+    color: 0xff3333,
+    emissive: 0xff0000,
+    emissiveIntensity: 2
+});
+
+// PART CREATOR
 function addPart(parent, geometry, material, x, y, z) {
     const part = new THREE.Mesh(geometry, material);
     part.position.set(x, y, z);
     parent.add(part);
     return part;
 }
+
+// PLAYER MECH
+const player = new THREE.Group();
+scene.add(player);
 
 // Body
 addPart(player, new THREE.BoxGeometry(1.5, 1.7, 0.9),
@@ -152,23 +157,39 @@ addPart(player, new THREE.BoxGeometry(0.55, 1.2, 0.65),
 addPart(player, new THREE.BoxGeometry(0.55, 1.2, 0.65),
     mechMaterial, 0.45, 0.7, 0);
 
+// VISIBLE ENERGY RIFLE
+const weapon = new THREE.Group();
+weapon.position.set(1.0, 2.0, -0.45);
+player.add(weapon);
+
+// Rifle body
+addPart(weapon, new THREE.BoxGeometry(0.35, 0.35, 1.25),
+    darkMaterial, 0, 0, -0.25);
+
+// Rifle barrel
+addPart(weapon, new THREE.CylinderGeometry(0.12, 0.12, 0.8, 12),
+    mechMaterial, 0, 0.02, -1.0);
+
+// Blue energy core
+addPart(weapon, new THREE.BoxGeometry(0.18, 0.18, 0.65),
+    glowMaterial, 0, 0.15, -0.25);
+
+// Muzzle
+const muzzleFlash = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 12, 12),
+    new THREE.MeshBasicMaterial({
+        color: 0x00eaff
+    })
+);
+
+muzzleFlash.position.set(0, 0.02, -1.45);
+muzzleFlash.visible = false;
+weapon.add(muzzleFlash);
+
 player.position.set(0, 0, 5);
 
-// ---------- ROBOT ENEMIES ----------
-
+// ROBOT ENEMIES
 const robots = [];
-
-const robotMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd63854,
-    metalness: 0.7,
-    roughness: 0.35
-});
-
-const robotGlow = new THREE.MeshStandardMaterial({
-    color: 0xff3333,
-    emissive: 0xff0000,
-    emissiveIntensity: 2
-});
 
 function createRobot(x, z) {
     const robot = new THREE.Group();
@@ -177,26 +198,21 @@ function createRobot(x, z) {
     robot.userData.lastAttack = 0;
     robot.userData.speed = 2 + Math.random() * 1.2;
 
-    // Main body
     addPart(robot, new THREE.BoxGeometry(1.2, 1.5, 0.8),
         robotMaterial, 0, 1.8, 0);
 
-    // Head
     addPart(robot, new THREE.BoxGeometry(0.85, 0.6, 0.7),
         darkMaterial, 0, 2.9, 0);
 
-    // Eyes
     addPart(robot, new THREE.BoxGeometry(0.55, 0.13, 0.08),
         robotGlow, 0, 2.95, -0.37);
 
-    // Arms
     addPart(robot, new THREE.BoxGeometry(0.35, 1.2, 0.4),
         robotMaterial, -0.8, 1.8, 0);
 
     addPart(robot, new THREE.BoxGeometry(0.35, 1.2, 0.4),
         robotMaterial, 0.8, 1.8, 0);
 
-    // Legs
     addPart(robot, new THREE.BoxGeometry(0.4, 1, 0.5),
         darkMaterial, -0.35, 0.5, 0);
 
@@ -224,8 +240,7 @@ function spawnRobots() {
 
 spawnRobots();
 
-// ---------- PLAYER STATS ----------
-
+// GAME STATS
 let health = SETTINGS.playerMaxHealth;
 let score = 0;
 let level = 1;
@@ -233,38 +248,38 @@ let lastShot = 0;
 let verticalVelocity = 0;
 let grounded = true;
 let gameOver = false;
+let waveTransition = false;
 
 const keys = {};
 
 function updateHUD() {
-    const healthElement = $("health");
-    const levelElement = $("level");
-    const ammoElement = $("ammo");
-
-    if (healthElement) {
-        healthElement.textContent = Math.max(0, health);
-    }
-
-    if (levelElement) {
-        levelElement.textContent = level;
-    }
-
-    if (ammoElement) {
-        ammoElement.textContent = "∞";
-    }
-
-    const scoreElement = $("score");
-
-    if (scoreElement) {
-        scoreElement.textContent = score;
-    }
+    if ($("health")) $("health").textContent = health;
+    if ($("level")) $("level").textContent = level;
+    if ($("ammo")) $("ammo").textContent = "∞";
+    if ($("score")) $("score").textContent = score;
 }
 
 updateHUD();
 
-// ---------- KEYBOARD CONTROLS ----------
+// MESSAGES
+let messageTimer;
 
-window.addEventListener("keydown", (event) => {
+function showMessage(message) {
+    const element = $("message");
+    if (!element) return;
+
+    element.textContent = message;
+    element.style.opacity = "1";
+
+    clearTimeout(messageTimer);
+
+    messageTimer = setTimeout(() => {
+        element.style.opacity = "0";
+    }, 1100);
+}
+
+// KEYBOARD
+window.addEventListener("keydown", event => {
     keys[event.code] = true;
 
     if (
@@ -279,21 +294,77 @@ window.addEventListener("keydown", (event) => {
         grounded = false;
     }
 
-    if (event.code === "KeyF") {
+    if (event.code === "KeyF" && !event.repeat) {
         shoot();
     }
 });
 
-window.addEventListener("keyup", (event) => {
+window.addEventListener("keyup", event => {
     keys[event.code] = false;
 });
 
-// ---------- SHOOTING ----------
+// PROJECTILES
+const projectiles = [];
 
+const projectileMaterial = new THREE.MeshBasicMaterial({
+    color: 0x00eaff
+});
+
+const projectileGlow = new THREE.MeshBasicMaterial({
+    color: 0x008cff,
+    transparent: true,
+    opacity: 0.5
+});
+
+function createProjectile(position, direction) {
+    const projectile = new THREE.Group();
+
+    const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 12, 12),
+        projectileMaterial
+    );
+
+    projectile.add(core);
+
+    const glow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.25, 12, 12),
+        projectileGlow
+    );
+
+    projectile.add(glow);
+
+    // Short glowing trail
+    const trail = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.09, 0.9, 8),
+        projectileMaterial
+    );
+
+    trail.rotation.x = Math.PI / 2;
+    trail.position.z = 0.45;
+    projectile.add(trail);
+
+    projectile.position.copy(position);
+
+    // Point the projectile along its direction
+    projectile.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 0, -1),
+        direction
+    );
+
+    projectile.userData.velocity = direction.clone()
+        .multiplyScalar(SETTINGS.projectileSpeed);
+
+    projectile.userData.life = 2.5;
+
+    scene.add(projectile);
+    projectiles.push(projectile);
+}
+
+// SHOOTING
 const raycaster = new THREE.Raycaster();
 
 function shoot() {
-    if (gameOver) return;
+    if (gameOver || waveTransition) return;
 
     const now = performance.now();
 
@@ -301,45 +372,109 @@ function shoot() {
 
     lastShot = now;
 
-    // Aim toward the center of the screen
+    // Aim from the center of the camera
     raycaster.setFromCamera(
         new THREE.Vector2(0, 0),
         camera
     );
 
-    const targets = [];
+    const direction = raycaster.ray.direction.clone().normalize();
 
-    robots.forEach(robot => {
-        if (robot.visible) {
-            robot.traverse(object => {
-                if (object.isMesh) targets.push(object);
-            });
-        }
-    });
+    // Start the laser at the rifle barrel
+    const muzzlePosition = new THREE.Vector3();
+    weapon.localToWorld(
+        muzzlePosition.set(0, 0.02, -1.45)
+    );
 
-    const hits = raycaster.intersectObjects(targets, false);
+    createProjectile(muzzlePosition, direction);
 
-    if (hits.length > 0) {
-        let hitRobot = hits[0].object;
+    // Flash the weapon
+    muzzleFlash.visible = true;
 
-        while (hitRobot.parent && !robots.includes(hitRobot)) {
-            hitRobot = hitRobot.parent;
-        }
+    setTimeout(() => {
+        muzzleFlash.visible = false;
+    }, 80);
 
-        if (robots.includes(hitRobot)) {
-            hitRobot.userData.health--;
+    // Tiny recoil animation
+    weapon.position.z = -0.6;
 
-            showMessage("ROBOT HIT!");
+    setTimeout(() => {
+        weapon.position.z = -0.45;
+    }, 90);
 
-            if (hitRobot.userData.health <= 0) {
-                destroyRobot(hitRobot);
+    showMessage("ENERGY BLAST!");
+}
+
+// Mouse shooting
+window.addEventListener("mousedown", event => {
+    if (event.button === 0) shoot();
+});
+
+// PROJECTILE COLLISIONS
+function updateProjectiles(delta) {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+        const projectile = projectiles[i];
+
+        projectile.position.addScaledVector(
+            projectile.userData.velocity,
+            delta
+        );
+
+        projectile.userData.life -= delta;
+
+        let hit = false;
+
+        for (const robot of [...robots]) {
+            if (!robot.parent) continue;
+
+            const target = new THREE.Vector3(
+                robot.position.x,
+                robot.position.y + 1.6,
+                robot.position.z
+            );
+
+            if (projectile.position.distanceTo(target) < 1.15) {
+                damageRobot(robot);
+                hit = true;
+                break;
             }
+        }
+
+        if (
+            hit ||
+            projectile.userData.life <= 0 ||
+            Math.abs(projectile.position.x) > 60 ||
+            Math.abs(projectile.position.z) > 60
+        ) {
+            scene.remove(projectile);
+            projectiles.splice(i, 1);
         }
     }
 }
 
-window.addEventListener("mousedown", shoot);
+// DAMAGE ROBOT
+function damageRobot(robot) {
+    robot.userData.health--;
 
+    showMessage("ROBOT HIT!");
+
+    // Brief red flash
+    robot.traverse(object => {
+        if (object.isMesh && object.material === robotMaterial) {
+            object.material = robotGlow;
+
+            setTimeout(() => {
+                object.material = robotMaterial;
+            }, 100);
+        }
+    });
+
+    if (robot.userData.health <= 0) {
+        destroyRobot(robot);
+    }
+}
+
+// DESTROY ROBOT
 function destroyRobot(robot) {
     scene.remove(robot);
 
@@ -352,52 +487,41 @@ function destroyRobot(robot) {
     score += 100;
     updateHUD();
 
-    showMessage("+100 POINTS");
+    showMessage("+100 POINTS!");
 
-    if (robots.length === 0) {
-        level++;
-        SETTINGS.robotCount = Math.min(SETTINGS.robotCount + 2, 20);
-
-        updateHUD();
-        showMessage("LEVEL " + level + " COMPLETE!");
-
-        setTimeout(() => {
-            if (!gameOver) spawnRobots();
-        }, 1800);
-    } else {
-        setTimeout(() => {
-            if (!gameOver) {
-                createRobot(
-                    (Math.random() - 0.5) * 65,
-                    (Math.random() - 0.5) * 65
-                );
-            }
-        }, 1500);
+    if (robots.length === 0 && !waveTransition) {
+        nextWave();
     }
 }
 
-// ---------- MESSAGES ----------
+// NEXT WAVE
+function nextWave() {
+    waveTransition = true;
 
-let messageTimer;
+    showMessage("LEVEL " + level + " COMPLETE!");
 
-function showMessage(message) {
-    const element = $("message");
+    setTimeout(() => {
+        if (gameOver) return;
 
-    if (!element) return;
+        level++;
+        SETTINGS.robotCount = Math.min(
+            SETTINGS.robotCount + 2,
+            20
+        );
 
-    element.textContent = message;
-    element.style.opacity = "1";
+        spawnRobots();
 
-    clearTimeout(messageTimer);
+        waveTransition = false;
+        updateHUD();
 
-    messageTimer = setTimeout(() => {
-        element.style.opacity = "0";
-    }, 1000);
+        showMessage("LEVEL " + level + " — FIGHT!");
+    }, 2200);
 }
 
-// ---------- ROBOT AI ----------
-
+// ROBOT AI
 function updateRobots(delta) {
+    if (gameOver || waveTransition) return;
+
     robots.forEach(robot => {
         const dx = player.position.x - robot.position.x;
         const dz = player.position.z - robot.position.z;
@@ -405,26 +529,23 @@ function updateRobots(delta) {
         const distance = Math.sqrt(dx * dx + dz * dz);
 
         if (distance > 2.5) {
-            robot.position.x += (dx / distance) *
-                robot.userData.speed * delta;
+            robot.position.x +=
+                (dx / distance) * robot.userData.speed * delta;
 
-            robot.position.z += (dz / distance) *
-                robot.userData.speed * delta;
+            robot.position.z +=
+                (dz / distance) * robot.userData.speed * delta;
         } else {
             const now = performance.now();
 
             if (now - robot.userData.lastAttack > 1200) {
                 robot.userData.lastAttack = now;
 
-                health -= 10;
-                health = Math.max(0, health);
+                health = Math.max(0, health - 10);
 
                 updateHUD();
                 showMessage("MECH HIT!");
 
-                if (health <= 0) {
-                    endGame();
-                }
+                if (health <= 0) endGame();
             }
         }
 
@@ -432,14 +553,14 @@ function updateRobots(delta) {
     });
 }
 
-// ---------- PLAYER MOVEMENT ----------
-
+// PLAYER MOVEMENT
 function updatePlayer(delta) {
     if (gameOver) return;
 
-    let speed = keys.ShiftLeft || keys.ShiftRight
-        ? SETTINGS.sprintSpeed
-        : SETTINGS.playerSpeed;
+    const speed =
+        keys.ShiftLeft || keys.ShiftRight
+            ? SETTINGS.sprintSpeed
+            : SETTINGS.playerSpeed;
 
     const direction = new THREE.Vector3();
 
@@ -456,7 +577,7 @@ function updatePlayer(delta) {
 
         player.rotation.y = Math.atan2(
             direction.x,
-            direction.z
+            -direction.z
         );
     }
 
@@ -470,7 +591,7 @@ function updatePlayer(delta) {
         grounded = true;
     }
 
-    // Keep the mech inside the arena
+    // Arena boundaries
     player.position.x = THREE.MathUtils.clamp(
         player.position.x, -45, 45
     );
@@ -480,8 +601,7 @@ function updatePlayer(delta) {
     );
 }
 
-// ---------- CAMERA ----------
-
+// CAMERA
 function updateCamera() {
     const offset = new THREE.Vector3(0, 6, 11);
 
@@ -495,32 +615,33 @@ function updateCamera() {
     camera.lookAt(lookTarget);
 }
 
-// ---------- GAME OVER ----------
-
+// GAME OVER
 function endGame() {
     gameOver = true;
-
     showMessage("MECH DISABLED!");
 
     const element = $("message");
 
     if (element) {
-        element.textContent = "MECH DISABLED! — REFRESH TO RESTART";
+        element.textContent =
+            "MECH DISABLED! — REFRESH TO RESTART";
+
         element.style.opacity = "1";
     }
 }
 
-// ---------- RESIZE ----------
-
+// RESIZE
 window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
 });
 
-// ---------- GAME LOOP ----------
-
+// GAME LOOP
 let previousTime = performance.now();
 
 function animate() {
@@ -528,17 +649,23 @@ function animate() {
 
     const now = performance.now();
 
-    const delta = Math.min((now - previousTime) / 1000, 0.05);
+    const delta = Math.min(
+        (now - previousTime) / 1000,
+        0.05
+    );
+
     previousTime = now;
 
     updatePlayer(delta);
-    updateRobots(delta);
     updateCamera();
+    updateRobots(delta);
+    updateProjectiles(delta);
 
     renderer.render(scene, camera);
 }
 
 animate();
 
-console.log("ARCADE X ROBOT COMBAT ONLINE");
+console.log("ARCADE X — WEAPON SYSTEM ONLINE");
+
 
