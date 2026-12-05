@@ -4,39 +4,253 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARCADE X | MECH ASSAULT</title>
+  <meta name="theme-color" content="#080817">
+  <title>ARCADE X | Ultimate Gaming</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="loading">ARCADE X<br><span>INITIALIZING MECH SYSTEM...</span></div>
 
-  <div id="game">
-    <div class="topbar">
-      <div class="logo">ARCADE <span>X</span></div>
-      <div class="level">LEVEL <span id="level">001</span></div>
-    </div>
-
-    <div class="crosshair">+</div>
-
-    <div class="hud">
-      <div class="stat">
-        <label>MECH INTEGRITY</label>
-        <div class="bar"><div id="health"></div></div>
-        <strong id="healthText">100%</strong>
-      </div>
-      <div class="stat ammo">
-        <label>ENERGY AMMO</label>
-        <strong id="ammo">30 / 30</strong>
-      </div>
-    </div>
-
-    <div class="controls">
-      WASD MOVE · SPACE JUMP · SHIFT SPRINT · MOUSE AIM · CLICK SHOOT · R RELOAD
-    </div>
-
-    <div id="message">CLICK TO ENTER BATTLE</div>
+  <div id="loading-screen">
+    <div class="loading-logo">AX</div>
+    <h1>ARCADE X</h1>
+    <p>INITIALIZING GAME SYSTEM</p>
+    <div class="loading-track"><span></span></div>
   </div>
 
-  <script type="module" src="game.js"></script>
+  <div class="app" id="app">
+
+    <header class="topbar">
+      <a href="#" class="brand">
+        <div class="brand-icon">AX</div>
+        <div>
+          <strong>ARCADE<span>X</span></strong>
+          <small>ULTIMATE GAMING</small>
+        </div>
+      </a>
+
+      <nav class="top-nav">
+        <a href="#home" class="active">Home</a>
+        <a href="#games">Games</a>
+        <a href="#featured">Featured</a>
+      </nav>
+
+      <div class="top-status">
+        <span class="online-dot"></span>
+        SYSTEM ONLINE
+      </div>
+    </header>
+
+    <main>
+
+      <section class="hero" id="home">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="online-dot"></span>
+            THE NEXT LEVEL OF GAMING
+          </div>
+
+          <h1>
+            ENTER THE<br>
+            <span>ARCADE</span><br>
+            UNIVERSE.
+          </h1>
+
+          <p>
+            Discover new worlds. Challenge yourself.
+            Experience gaming without limits.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#games" class="primary-btn">EXPLORE GAMES ↗</a>
+            <a href="#featured" class="secondary-btn">FEATURED GAME</a>
+          </div>
+
+          <div class="hero-stats">
+            <div><strong>20</strong><small>GAME SLOTS</small></div>
+            <div><strong>01</strong><small>PLAYABLE GAME</small></div>
+            <div><strong>∞</strong><small>POSSIBILITIES</small></div>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="hero-glow"></div>
+          <div class="hero-mech">
+            <div class="mech-head"></div>
+            <div class="mech-shoulder left"></div>
+            <div class="mech-shoulder right"></div>
+            <div class="mech-body">
+              <div class="mech-core"></div>
+              <div class="mech-line"></div>
+            </div>
+            <div class="mech-arm left"></div>
+            <div class="mech-arm right"></div>
+            <div class="mech-leg left"></div>
+            <div class="mech-leg right"></div>
+          </div>
+          <div class="art-label">UNIT AX-01</div>
+          <div class="art-coordinates">SYSTEM / 001 / ACTIVE</div>
+        </div>
+      </section>
+
+      <section class="featured-section" id="featured">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">ARCADE X ORIGINAL</span>
+            <h2>FEATURED <span>EXPERIENCE</span></h2>
+          </div>
+          <span class="featured-tag">★ FEATURED</span>
+        </div>
+
+        <div class="featured-card">
+          <div class="featured-art">
+            <div class="featured-grid"></div>
+            <div class="featured-mech">
+              <div class="fm-head"></div>
+              <div class="fm-body"><div></div></div>
+              <div class="fm-arm left"></div>
+              <div class="fm-arm right"></div>
+              <div class="fm-leg left"></div>
+              <div class="fm-leg right"></div>
+            </div>
+            <div class="featured-art-text">MECH<br>ASSAULT</div>
+          </div>
+
+          <div class="featured-info">
+            <span class="game-category">ACTION / SCI-FI / ARCADE</span>
+            <h3>MECH ASSAULT</h3>
+            <p>
+              Take command of a futuristic combat mech.
+              Enter the battlefield, survive waves of enemy
+              drones, and prove your skills.
+            </p>
+            <div class="game-features">
+              <span>✦ LASER CANNONS</span>
+              <span>✦ ENEMY WAVES</span>
+              <span>✦ HIGH SCORES</span>
+            </div>
+            <button class="primary-btn play-featured" data-play="mech">
+              LAUNCH GAME ↗
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">DISCOVER YOUR NEXT GAME</span>
+            <h2>GAME <span>LIBRARY</span></h2>
+          </div>
+          <div class="library-count">20 GAMES</div>
+        </div>
+
+        <div class="library-tools">
+          <div class="search-box">
+            <span>⌕</span>
+            <input id="game-search" type="search"
+              placeholder="Search games...">
+          </div>
+
+          <div class="filter-buttons">
+            <button class="filter-btn selected" data-filter="All">All</button>
+            <button class="filter-btn" data-filter="Action">Action</button>
+            <button class="filter-btn" data-filter="Racing">Racing</button>
+            <button class="filter-btn" data-filter="Adventure">Adventure</button>
+            <button class="filter-btn" data-filter="Strategy">Strategy</button>
+          </div>
+        </div>
+
+        <div class="games-grid" id="games-grid"></div>
+      </section>
+
+      <section class="player-section">
+        <div>
+          <span class="section-kicker">YOUR GAMING JOURNEY</span>
+          <h2>PLAYER <span>PROFILE</span></h2>
+          <p>Your scores and achievements are saved on this device.</p>
+        </div>
+        <div class="profile-stats">
+          <div><small>PLAYER LEVEL</small><strong>01</strong></div>
+          <div><small>GAMES PLAYED</small><strong id="games-played">0</strong></div>
+          <div><small>BEST SCORE</small><strong id="best-score">0</strong></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="footer-brand">ARCADE<span>X</span></div>
+      <p>BUILT FOR THE NEXT GENERATION OF GAMERS.</p>
+      <small>© 2026 ARCADE X. ALL RIGHTS RESERVED.</small>
+    </footer>
+
+  </div>
+
+  <!-- GAME WINDOW -->
+  <div class="game-modal" id="game-modal">
+    <div class="game-window">
+
+      <div class="game-topbar">
+        <div class="game-title">
+          <span class="online-dot"></span>
+          MECH ASSAULT
+        </div>
+        <button id="close-game" class="close-btn">✕</button>
+      </div>
+
+      <div class="game-hud">
+        <div> SCORE <strong id="score">0</strong></div>
+        <div> WAVE <strong id="wave">1</strong></div>
+        <div> HEALTH <strong id="health">100</strong></div>
+        <div> HIGH SCORE <strong id="high-score">0</strong></div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="1100" height="650"></canvas>
+
+        <div class="game-overlay" id="game-overlay">
+          <div class="overlay-panel">
+            <span class="section-kicker">ARCADE X ORIGINAL</span>
+            <h2>MECH <span>ASSAULT</span></h2>
+            <p>THE BATTLEFIELD IS WAITING.</p>
+            <button class="primary-btn" id="start-game">START MISSION</button>
+            <small>WASD / ARROW KEYS TO MOVE · SPACE TO FIRE</small>
+          </div>
+        </div>
+
+        <div class="pause-overlay hidden" id="pause-overlay">
+          <div>
+            <h2>MISSION PAUSED</h2>
+            <button class="primary-btn" id="resume-game">RESUME</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-controls">
+        <span>WASD / ARROWS — MOVE</span>
+        <span>SPACE — FIRE</span>
+        <span>P — PAUSE</span>
+        <span>ESC — EXIT</span>
+      </div>
+
+      <div class="touch-controls">
+        <div class="touch-arrows">
+          <button data-key="ArrowUp">▲</button>
+          <div>
+            <button data-key="ArrowLeft">◀</button>
+            <button data-key="ArrowDown">▼</button>
+            <button data-key="ArrowRight">▶</button>
+          </div>
+        </div>
+        <button class="fire-touch" data-key="Space">FIRE</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
+
